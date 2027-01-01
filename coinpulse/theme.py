@@ -229,6 +229,51 @@ QPushButton#ChipButton:hover {{
     color: {p['accent']};
 }}
 
+QFrame#NavSegment {{
+    background-color: {p['surface_alt']};
+    border: 1px solid {p['border']};
+    border-radius: 9px;
+}}
+
+QPushButton#NavTab {{
+    background-color: transparent;
+    border: none;
+    border-radius: 7px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    color: {p['text_secondary']};
+}}
+
+QPushButton#NavTab:hover {{
+    color: {p['text']};
+}}
+
+QPushButton#NavTab[active="true"] {{
+    background-color: {p['accent']};
+    color: #FFFFFF;
+}}
+
+QCheckBox {{
+    spacing: 6px;
+    color: {p['text_secondary']};
+    font-size: 12px;
+    font-weight: 600;
+}}
+
+QCheckBox::indicator {{
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    border: 1px solid {p['border_strong']};
+    background-color: {p['surface_alt']};
+}}
+
+QCheckBox::indicator:checked {{
+    background-color: {p['accent']};
+    border-color: {p['accent']};
+}}
+
 QTableWidget {{
     background-color: transparent;
     border: none;

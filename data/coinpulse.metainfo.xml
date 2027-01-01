@@ -38,6 +38,18 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="1.1.0" date="2027-01-01">
+      <description>
+        <p>Added native DeFiLlama integration:</p>
+        <ul>
+          <li>Protocols TVL table with category filtering, 1D/7D changes, and chain TVL breakdowns</li>
+          <li>Blockchains TVL rankings with global market share and per-chain historical charts</li>
+          <li>Stablecoins market cap, peg price monitoring, and supply growth metrics</li>
+          <li>Top DeFi Yields explorer with Base/Reward APY, Stablecoins Only, and No IL Risk filters</li>
+          <li>One-click Track Token in Markets bridge and DeFi TVL enrichment in the Markets detail panel</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.0" date="2027-01-01">
       <description>
         <p>Initial release of CoinPulse Qt6 real-time cryptocurrency tracker.</p>

@@ -18,7 +18,7 @@
 %define pythons python3
 
 Name:           coinpulse
-Version:        1.0.0
+Version:        1.1.0
 Release:        0
 Summary:        Real-time Qt6 cryptocurrency price and portfolio tracker
 License:        MIT
@@ -37,10 +37,11 @@ Requires:       python3-PyQt6
 BuildArch:      noarch
 
 %description
-CoinPulse is a native Qt6 desktop cryptocurrency tracker that streams live
-sub-second price updates via WebSockets from Coinbase Exchange and Kraken,
-supports searching and tracking virtually any coin via CoinGecko, and includes
-interactive price charts, portfolio P&L tracking, and real-time price alerts.
+CoinPulse is a native Qt6 desktop cryptocurrency and DeFi tracker that streams
+live sub-second price updates via WebSockets from Coinbase Exchange and Kraken,
+supports searching and tracking virtually any coin via CoinGecko, integrates
+DeFiLlama analytics (Protocols TVL, Chains, Stablecoins, and Top Yields), and
+includes interactive charts, portfolio P&L tracking, and price alerts.
 
 %prep
 %autosetup -p1 -n CoinPulse-%{version}

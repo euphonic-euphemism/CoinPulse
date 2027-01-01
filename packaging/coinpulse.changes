@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Fri Jan  1 17:27:00 UTC 2027 - euphonic-euphemism <mark.shaver@posteo.net>
+
+- Update to version 1.1.0:
+  * Add native DeFiLlama dashboard (Protocols TVL, Chains, Stablecoins, Top Yields)
+  * Add interactive historical TVL charts (30D, 90D, 1Y, ALL) with chain breakdowns
+  * Add one-click Track Token in Markets bridge from DeFiLlama protocols/chains
+  * Enrich Markets detail panel with live DeFiLlama TVL for matching chains/protocols
+
+-------------------------------------------------------------------
 Fri Jan  1 10:35:00 UTC 2027 - euphonic-euphemism <mark.shaver@posteo.net>
 
 - Initial release 1.0.0:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import signal
 import sys
 
+from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 
@@ -29,6 +30,8 @@ def main() -> int:
     window = MainWindow(store, engine)
     window.show()
     engine.start()
+    # Pre-warm DeFiLlama chain/protocol TVL in background for Markets detail enrichment
+    QTimer.singleShot(1500, lambda: (window.defi_client.fetch_chains(), window.defi_client.fetch_protocols()))
 
     return app.exec()
 

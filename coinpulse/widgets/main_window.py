@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QSplitter,
+    QStackedWidget,
     QStyle,
     QStyledItemDelegate,
     QTableWidget,
@@ -37,10 +38,12 @@ from ..catalog import (
     format_percent,
     format_qty,
 )
+from ..defillama import DefiLlamaClient
 from ..models import AppStore, CoinItem, PriceAlert
 from ..realtime import RealtimeEngine
 from ..theme import build_stylesheet, get_palette
 from .chart_widget import PriceChartWidget
+from .defi_view import DefiLlamaView
 from .dialogs import AddCoinDialog, AlertsDialog, HoldingsDialog
 from .sparkline import CoinBadge, SparklineWidget
 
@@ -85,10 +88,12 @@ class MainWindow(QMainWindow):
         super().__init__(parent)
         self.store = store
         self.engine = engine
+        self.defi_client = DefiLlamaClient(self)
 
-        self.setWindowTitle("CoinPulse — Real-Time Crypto Tracker")
-        self.resize(1340, 820)
+        self.setWindowTitle("CoinPulse — Real-Time Crypto & DeFi Tracker")
+        self.resize(1360, 840)
         self.setMinimumSize(980, 620)
+        self._active_page: str = "markets"
 
         self._selected_coin_id: Optional[str] = (
             self.store.watchlist[0].id if self.store.watchlist else None
@@ -149,16 +154,28 @@ class MainWindow(QMainWindow):
         t_lay.addWidget(toast_close)
         body_layout.addWidget(self.toast_banner)
 
-        # Summary Strip
-        body_layout.addLayout(self._build_summary_strip())
+        # Stacked Pages: 0 = Markets, 1 = DeFiLlama
+        self.pages = QStackedWidget()
 
-        # Split Workspace: Watchlist Table (left) + Live Detail/Chart Panel (right)
+        markets_page = QWidget()
+        markets_lay = QVBoxLayout(markets_page)
+        markets_lay.setContentsMargins(0, 0, 0, 0)
+        markets_lay.setSpacing(12)
+        markets_lay.addLayout(self._build_summary_strip())
+
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
         splitter.addWidget(self._build_table_panel())
         splitter.addWidget(self._build_detail_panel())
         splitter.setSizes([790, 470])
-        body_layout.addWidget(splitter, 1)
+        markets_lay.addWidget(splitter, 1)
+
+        self.defi_view = DefiLlamaView(self.store, self.defi_client, self)
+        self.defi_view.trackTokenRequested.connect(self._on_track_defi_token)
+
+        self.pages.addWidget(markets_page)
+        self.pages.addWidget(self.defi_view)
+        body_layout.addWidget(self.pages, 1)
 
         outer.addWidget(body, 1)
 
@@ -181,7 +198,27 @@ class MainWindow(QMainWindow):
         self.status_pill.setObjectName("StatusPill")
         lay.addWidget(self.status_pill)
 
-        lay.addSpacing(12)
+        # Segmented workspace switcher: Markets | DeFiLlama
+        nav_frame = QFrame()
+        nav_frame.setObjectName("NavSegment")
+        nav_lay = QHBoxLayout(nav_frame)
+        nav_lay.setContentsMargins(3, 3, 3, 3)
+        nav_lay.setSpacing(2)
+        self._nav_buttons: Dict[str, QPushButton] = {}
+        for key, label, tip in (
+            ("markets", "Markets", "Live Crypto Watchlist (Ctrl+1)"),
+            ("defi", "DeFiLlama", "DeFi TVL, Chains, Stablecoins & Yields (Ctrl+2)"),
+        ):
+            btn = QPushButton(label)
+            btn.setObjectName("NavTab")
+            btn.setProperty("active", key == self._active_page)
+            btn.setToolTip(tip)
+            btn.clicked.connect(lambda _=False, k=key: self._set_active_page(k))
+            self._nav_buttons[key] = btn
+            nav_lay.addWidget(btn)
+        lay.addWidget(nav_frame)
+
+        lay.addSpacing(6)
 
         # Watchlist filter box
         self.filter_input = QLineEdit()
@@ -378,6 +415,7 @@ class MainWindow(QMainWindow):
             ("mcap", "Market Cap", 1, 1),
             ("spread", "Bid / Ask", 2, 0),
             ("position", "Your Position", 2, 1),
+            ("defi_tvl", "DeFi TVL (DeFiLlama)", 3, 0),
         ]
         for key, title_txt, r, c in stat_defs:
             box = QFrame()
@@ -392,7 +430,8 @@ class MainWindow(QMainWindow):
             bl.addWidget(t)
             bl.addWidget(v)
             self._stat_labels[key] = v
-            grid.addWidget(box, r, c)
+            col_span = 2 if key == "defi_tvl" else 1
+            grid.addWidget(box, r, c, 1, col_span)
         lay.addLayout(grid)
 
         # Action Buttons
@@ -423,12 +462,43 @@ class MainWindow(QMainWindow):
         self.store.fxUpdated.connect(self._on_currency_or_fx_updated)
         self.store.prefsChanged.connect(self._on_pref_changed)
         self.engine.historyReady.connect(self._on_history_ready)
+        self.defi_client.chainsReady.connect(lambda _: self._refresh_detail_panel())
+        self.defi_client.protocolsReady.connect(lambda _: self._refresh_detail_panel())
 
     def _setup_shortcuts(self) -> None:
         QShortcut(QKeySequence("Ctrl+K"), self, self._open_add_dialog)
         QShortcut(QKeySequence("Ctrl+N"), self, self._open_add_dialog)
-        QShortcut(QKeySequence("Ctrl+F"), self, lambda: self.filter_input.setFocus())
+        QShortcut(QKeySequence("Ctrl+F"), self, self._focus_search)
+        QShortcut(QKeySequence("Ctrl+1"), self, lambda: self._set_active_page("markets"))
+        QShortcut(QKeySequence("Ctrl+2"), self, lambda: self._set_active_page("defi"))
         QShortcut(QKeySequence("F5"), self, self._force_refresh)
+
+    def _focus_search(self) -> None:
+        if self._active_page == "defi":
+            self.defi_view.search_input.setFocus()
+        else:
+            self.filter_input.setFocus()
+
+    def _set_active_page(self, page: str) -> None:
+        if page == self._active_page:
+            return
+        self._active_page = page
+        self.pages.setCurrentIndex(1 if page == "defi" else 0)
+        self.filter_input.setVisible(page == "markets")
+        for k, btn in self._nav_buttons.items():
+            btn.setProperty("active", k == page)
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
+        if page == "defi":
+            self.defi_view.ensure_loaded()
+
+    def _on_track_defi_token(self, token: dict) -> None:
+        added = self.store.add_coin(token["id"], token["symbol"], token["name"])
+        if added:
+            self.toast_label.setText(
+                f"✓ Added {token['name']} ({token['symbol']}) from DeFiLlama to your live Markets watchlist."
+            )
+            self.toast_banner.show()
 
     # ---------- Theme & Currency ----------
     def _apply_theme(self, theme: str) -> None:
@@ -445,6 +515,7 @@ class MainWindow(QMainWindow):
         pal = get_palette(theme)
         for sp in self._spark_by_coin.values():
             sp.set_colors(pal["green"], pal["red"], pal["text_muted"])
+        self.defi_view.apply_theme(theme)
         self._refresh_detail_panel()
         self._refresh_all_rows_styles()
 
@@ -470,6 +541,7 @@ class MainWindow(QMainWindow):
             self._update_table_row(cid, flash=False)
         self._refresh_summary()
         self._refresh_detail_panel()
+        self.defi_view.apply_currency()
 
     # ---------- Watchlist Table ----------
     def _filtered_sorted_coins(self) -> List[CoinItem]:
@@ -869,6 +941,15 @@ class MainWindow(QMainWindow):
         else:
             self._stat_labels["position"].setText("No holdings")
 
+        tvl_match = self.defi_client.tvl_by_gecko_id.get(coin.id)
+        if tvl_match:
+            lbl, tvl_val = tvl_match
+            self._stat_labels["defi_tvl"].setText(
+                f"{format_money(tvl_val, cur, self.store.fx_rates, compact=True)}  ({lbl})"
+            )
+        else:
+            self._stat_labels["defi_tvl"].setText("N/A (open DeFiLlama tab to sync)")
+
     # ---------- Event Handlers ----------
     def _on_watchlist_changed(self, action: str, coin_id: str) -> None:
         if action == "add":
@@ -1016,6 +1097,9 @@ class MainWindow(QMainWindow):
             self.store.remove_coin(coin.id)
 
     def _force_refresh(self) -> None:
+        if self._active_page == "defi":
+            self.defi_view.refresh(force=True)
+            return
         self.engine.fetch_fast_tickers()
         self.engine.fetch_markets()
         if self._selected_coin_id:

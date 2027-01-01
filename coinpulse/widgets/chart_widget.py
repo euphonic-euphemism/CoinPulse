@@ -37,11 +37,16 @@ class PriceChartWidget(QWidget):
         self._theme: str = "dark"
         self._loading: bool = False
         self._hover_index: int = -1
+        self._compact_values: bool = False
 
         self._pad_top = 18.0
         self._pad_right = 76.0
         self._pad_bottom = 26.0
         self._pad_left = 10.0
+
+    def set_compact_values(self, compact: bool) -> None:
+        self._compact_values = compact
+        self.update()
 
     def set_theme(self, theme: str) -> None:
         self._theme = theme
@@ -147,7 +152,9 @@ class PriceChartWidget(QWidget):
             p.drawLine(QPointF(self._pad_left, y), QPointF(self._pad_left + plot_w, y))
 
             p.setPen(QColor(pal["text_muted"]))
-            lbl = format_money(val, self._currency, self._fx_rates)
+            lbl = format_money(
+                val, self._currency, self._fx_rates, compact=self._compact_values
+            )
             p.drawText(
                 QRectF(self._pad_left + plot_w + 6, y - 9, self._pad_right - 8, 18),
                 Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
@@ -204,11 +211,12 @@ class PriceChartWidget(QWidget):
         for i in range(x_ticks + 1):
             idx = int(round((i / x_ticks) * (len(self._points) - 1)))
             dt = datetime.fromtimestamp(self._points[idx]["t"] / 1000.0)
-            lbl = (
-                dt.strftime("%H:%M")
-                if self._range_key in ("1h", "24h")
-                else dt.strftime("%b %d")
-            )
+            if self._range_key in ("1h", "24h"):
+                lbl = dt.strftime("%H:%M")
+            elif self._range_key in ("all", "1y"):
+                lbl = dt.strftime("%b '%y")
+            else:
+                lbl = dt.strftime("%b %d")
             x = x_of(idx)
             align = (
                 Qt.AlignmentFlag.AlignLeft
@@ -239,13 +247,19 @@ class PriceChartWidget(QWidget):
             p.drawEllipse(QPointF(hx, hy), 4.5, 4.5)
 
             # Floating tooltip box
-            price_str = format_money(pt_data["price"], self._currency, self._fx_rates)
-            dt = datetime.fromtimestamp(pt_data["t"] / 1000.0)
-            time_str = (
-                dt.strftime("%b %d, %H:%M")
-                if self._range_key not in ("1h", "24h")
-                else dt.strftime("%H:%M:%S")
+            price_str = format_money(
+                pt_data["price"],
+                self._currency,
+                self._fx_rates,
+                compact=self._compact_values,
             )
+            dt = datetime.fromtimestamp(pt_data["t"] / 1000.0)
+            if self._range_key in ("1h", "24h"):
+                time_str = dt.strftime("%H:%M:%S")
+            elif self._range_key in ("all", "1y"):
+                time_str = dt.strftime("%b %d, %Y")
+            else:
+                time_str = dt.strftime("%b %d, %H:%M")
 
             tip_w = 132.0
             tip_h = 42.0
