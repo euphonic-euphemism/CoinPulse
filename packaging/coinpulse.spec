@@ -33,7 +33,6 @@ BuildRequires:  python-rpm-macros
 BuildRequires:  python3-pip
 BuildRequires:  python3-setuptools
 BuildRequires:  python3-wheel
-Requires:       hicolor-icon-theme
 Requires:       python3-PyQt6
 BuildArch:      noarch
 
