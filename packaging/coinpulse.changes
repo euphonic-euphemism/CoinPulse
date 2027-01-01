@@ -1,0 +1,8 @@
+-------------------------------------------------------------------
+Fri Jan  1 10:35:00 UTC 2027 - euphonic-euphemism <mark.shaver@posteo.net>
+
+- Initial release 1.0.0:
+  * Real-time Qt6 cryptocurrency price streaming via Coinbase & Kraken WebSockets
+  * Live CoinGecko search, 7-day sparklines, and interactive QPainter price charts
+  * Watchlist persistence, portfolio holdings & unrealized P&L tracking
+  * Real-time above/below price alerts, multi-currency conversion, and Dark/Light themes

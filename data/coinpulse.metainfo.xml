@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.coinpulse.coinpulse</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>CoinPulse</name>
+  <summary>Real-time Qt6 cryptocurrency price and portfolio tracker</summary>
+
+  <description>
+    <p>
+      CoinPulse is a native Qt6 desktop application for tracking cryptocurrency
+      prices in real time. It streams live sub-second price updates over
+      WebSockets from Coinbase Exchange and Kraken, and lets you search and add
+      virtually any coin via CoinGecko.
+    </p>
+    <ul>
+      <li>Live WebSocket price feeds with automatic failover and tick flash indicators</li>
+      <li>Interactive price charts with 1H, 24H, 7D, 30D, and 1Y timeframes</li>
+      <li>Portfolio holdings value and unrealized P&amp;L tracking</li>
+      <li>Real-time above/below price alerts with desktop notifications</li>
+      <li>Multi-currency conversion (USD, EUR, GBP, JPY, CAD, AUD) and Dark/Light themes</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">coinpulse.desktop</launchable>
+  <url type="homepage">https://github.com/euphonic-euphemism/CoinPulse</url>
+  <url type="bugtracker">https://github.com/euphonic-euphemism/CoinPulse/issues</url>
+
+  <developer id="org.coinpulse">
+    <name>euphonic-euphemism</name>
+  </developer>
+
+  <categories>
+    <category>Office</category>
+    <category>Finance</category>
+  </categories>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="1.0.0" date="2027-01-01">
+      <description>
+        <p>Initial release of CoinPulse Qt6 real-time cryptocurrency tracker.</p>
+      </description>
+    </release>
+  </releases>
+</component>

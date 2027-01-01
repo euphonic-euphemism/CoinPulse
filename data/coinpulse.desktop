@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=CoinPulse
+GenericName=Cryptocurrency Tracker
+Comment=Track cryptocurrency prices and portfolio value in real time
+Exec=coinpulse
+Icon=coinpulse
+Terminal=false
+Categories=Office;Finance;Qt;
+Keywords=crypto;bitcoin;ethereum;prices;portfolio;tracker;finance;
+StartupWMClass=CoinPulse
